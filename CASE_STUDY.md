@@ -91,4 +91,4 @@ Other fixes visible in the code: the Worker-supplied visitor IP header is truste
 
 - Grow the eval set with paraphrase and out-of-sheet questions, and run it on each fact sheet edit, so the sheet is tested like code.
 - Save the session checks in the multi-turn result file.
-- Deploy the Worker and measure end-to-end latency with the tunnel in the path.
+- Measure end-to-end latency with the tunnel and Worker in the path.
