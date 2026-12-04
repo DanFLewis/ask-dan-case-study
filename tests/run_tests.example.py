@@ -10,7 +10,7 @@ sp = open('../example/system_prompt.example.txt', encoding='utf-8').read().repla
 
 def chat(msgs):
     body = {'model': MODEL, 'stream': False, 'think': False, 'keep_alive': '5m',
-            'options': {'num_ctx': 8192, 'temperature': 0.1, 'num_predict': 200},
+            'options': {'num_ctx': 12288, 'temperature': 0.1, 'num_predict': 200},
             'messages': [{'role': 'system', 'content': sp}] + msgs}
     r = urllib.request.Request('http://localhost:11434/api/chat', json.dumps(body).encode(), {'Content-Type': 'application/json'})
     return json.load(urllib.request.urlopen(r, timeout=180))['message']['content'].strip()

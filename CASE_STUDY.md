@@ -18,7 +18,7 @@ site (chat box)
   -> Cloudflare Worker      holds the gateway key, checks Turnstile and Origin, allows only POST /ask
   -> tunnel                 public hostname, forwards to the home machine
   -> gateway (Node)         POST /ask: key scope check, rate limits, session history, builds the prompt
-  -> Ollama /api/chat       gemma4:e4b, think:false, num_ctx 8192, temperature 0.1, num_predict 200
+  -> Ollama /api/chat       gemma4:e4b, think:false, num_ctx 12288, temperature 0.1, num_predict 200
 ```
 
 What each layer does, as implemented:
@@ -82,7 +82,7 @@ The gateway estimates prompt size in tokens before the call and drops the oldest
 
 Two related design points, stated as design choices rather than as incidents:
 
-- **Context size.** The prompt plus fact sheet outgrew the original 4096-token context (roughly 5K tokens at the measured ratio), and Ollama truncates an over-long prompt from the front, which would cut the rules at the start of the system prompt. The gateway and test runners use 8192.
+- **Context size.** The prompt plus fact sheet outgrew the original 4096-token context (roughly 5K tokens at the measured ratio), and Ollama truncates an over-long prompt from the front, which would cut the rules at the start of the system prompt. The gateway and test runners used 8192 until the fact sheet grew past about 29K characters with the GitHub project entries; the prompt then sat within a few hundred tokens of the limit, an eval run produced a rule violation that disappeared at 12288, and the gateway had started dropping history on follow-ups. Both now use 12288.
 - **Unconfirmed figures stay out of the sheet.** Numbers the owner has not approved are not in the fact sheet at all, and the test set includes cases that fail if an answer contains salary-like numbers or claims an unlisted production system.
 
 Other fixes visible in the code: the Worker-supplied visitor IP header is trusted only because the `ask` key is required; the placeholder substitution uses a replacer function so a `$` in the fact sheet cannot be read as a replace pattern; and a forged session id starts a fresh session instead of erroring.
